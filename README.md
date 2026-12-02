@@ -571,7 +571,7 @@ workspace.gold.spark_performance_improvement_summary
 
 ### Benchmark Coverage
 
-![Performance benchmark](docs/screenshots/performance/performance_benchmark.png)
+The separate benchmark screenshot was withdrawn on 2026-12-02 because it displayed a capture checklist, not benchmark results. See the improvement summary below; the historical 17-row coverage count has not been independently revalidated in this audit.
 
 Evidence rows by experiment:
 
@@ -679,6 +679,10 @@ databricks-lakehouse-medallion-pipeline/
 
 ## Portfolio Evidence Summary
 
+[Evidence acceptance register - 2026-12-02](docs/evidence/evidence_review_20261202.md).
+
+Privacy review (2026-12-02): Gold fact, CDF changes and Labs 05/06/07 screenshots are cropped or have opaque identifier and transaction-value redactions. The original result metrics are not changed. Historical screenshots do not establish a new run or employer production ownership. See the original CI run [43232135164](https://github.com/bodinkc30-Pete/databricks-lakehouse-medallion-pipeline/actions/runs/43232135164) for the corrected CI screenshot.
+
 | Capability | Evidence |
 |---|---|
 | Bronze ingestion | `bronze_ingestion.png` |
@@ -698,7 +702,7 @@ databricks-lakehouse-medallion-pipeline/
 | Bad watermark recovery | `lab05_bad_watermark.png` |
 | Referential integrity / orphan routing | `lab06_referential_integrity.png` |
 | Range / business-rule validation | `lab07_range_business_rule.png` |
-| Performance benchmark | `performance_benchmark.png` |
+| Performance benchmark coverage | Historical notebook record; dedicated screenshot withdrawn pending a verified capture |
 | Performance improvements | `performance_improvement_summary.png` |
 | GitHub Actions CI success | `github_actions_success.png` |
 | Hash partitioning plan | `01_shuffle_hashpartitioning_16.png` |
