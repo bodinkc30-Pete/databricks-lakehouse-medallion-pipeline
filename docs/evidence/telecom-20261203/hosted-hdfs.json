@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "scope": "single NameNode and DataNode, replication 1",
+  "rows": 20,
+  "sha256_match": true,
+  "sha256": "311a110b5f3a686e69ae2b168832e7d2d2bd45df92d4529ca50becec6bfba1b9"
+}
