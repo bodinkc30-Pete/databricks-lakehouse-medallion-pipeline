@@ -5,6 +5,7 @@ from contextlib import closing
 from demo import event
 from pipeline import ingest,snapshot
 from lag_monitor import record
+from monitor_poll import PollMonitor
 
 def prepare(root,n):
     from confluent_kafka import Producer
@@ -54,6 +55,8 @@ def stream(root):
            .config("spark.sql.session.timeZone","UTC").getOrCreate())
     crash_marker=root/"injected-after-sink"
     start=time.monotonic()
+    poller=PollMonitor(root,topic)
+    poller.start()
     def sink(df,batch_id):
         # Spark connector delivers broker partition + offset. Bounded micro-batches.
         spool=root/"batch.jsonl"
@@ -96,13 +99,18 @@ def stream(root):
         batches=[json.loads(l) for l in (root/"batches.jsonl").read_text().splitlines()]
         assert samples[0]["state"]=="ALARM" and samples[-1]["total"]==0 and alerts[-1]["state"]=="OK"
         assert any(b["duplicates"]>=1 and b["inserted"]==0 for b in batches),"Expected replay of durable batch"
-        report={"status":"PASS","source":"real Kafka broker","spark_version":spark.version,"input_messages":n+2,
+        polled=poller.finish()
+        assert len(polled)>=2 and polled[0]["state"]=="ALARM" and polled[-1]["total"]==0
+        report={"poll_samples":len(polled),"poll_alert_transitions":[x["state"] for x in polled if x["transition"]],"status":"PASS","source":"real Kafka broker","spark_version":spark.version,"input_messages":n+2,
                 "after_crash":before,"final":after,"replay_equal":True,"lag_samples":len(samples),
                 "alert_transitions":[x["state"] for x in alerts],"final_lag":samples[-1]["total"],
                 "stream_seconds_including_recovery":round(time.monotonic()-start,3),"batch_attempts":len(batches)}
         (root/"stream-result.json").write_text(json.dumps(report,indent=2))
         print("E2E_RESULT="+json.dumps(report))
-    finally:spark.stop()
+    finally:
+        poller.stop_event.set()
+        poller.thread.join(45)
+        spark.stop()
 
 def publish(root):
     root=Path(root);meta=json.loads((root/"source.json").read_text());r=json.loads((root/"stream-result.json").read_text())

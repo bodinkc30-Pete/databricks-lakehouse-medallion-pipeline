@@ -5,6 +5,7 @@ on:
     paths:
       - 'labs/telecom/e2e_telecom.py'
       - 'labs/telecom/lag_monitor.py'
+      - 'labs/telecom/monitor_poll.py'
       - 'labs/telecom/telecom_dag.py'
       - 'labs/telecom/pipeline.py'
       - 'labs/telecom/demo.py'
