@@ -32,7 +32,10 @@ jobs:
         run: bash run_lab.sh run-ci
       - name: Install local Spark runtime
         run: |
-          java -version
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_X64/bin/java" -version
           python -m pip install pyspark==3.5.9
       - name: Spark batch reconciliation
         run: python spark_batch.py run-ci/telecom.sqlite run-ci/spark-result.json
