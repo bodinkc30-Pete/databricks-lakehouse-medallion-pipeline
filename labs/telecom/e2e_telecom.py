@@ -12,7 +12,8 @@ def prepare(root,n):
     root=Path(root).resolve();root.mkdir(parents=True,exist_ok=False)
     topic="telecom-e2e-"+uuid.uuid4().hex
     endpoint="127.0.0.1:9092"
-    AdminClient({"bootstrap.servers":endpoint}).create_topics([NewTopic(topic,num_partitions=2,replication_factor=1)])[topic].result(30)
+    admin=AdminClient({"bootstrap.servers":endpoint})
+    admin.create_topics([NewTopic(topic,num_partitions=2,replication_factor=1)])[topic].result(30)
     producer=Producer({"bootstrap.servers":endpoint,"enable.idempotence":True,"linger.ms":10})
     errors=[]
     started=time.monotonic()
