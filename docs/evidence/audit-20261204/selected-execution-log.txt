@@ -1,0 +1,21 @@
+2026-12-03T14:47:31.7770426Z Ran 16 tests in 0.043s
+2026-12-03T14:48:34.4290889Z [2026-12-03T14:48:34.428+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=synthetic_telecom_kafka_spark, task_id=produce_synthetic, run_id=manual__2026-12-03T14:48:32.414784+00:00, execution_date=20261203T144832, start_date=, end_date=20261203T144834
+2026-12-03T14:49:01.9217831Z E2E_RESULT (selected fields; parsed JSON):
+{
+  "input_messages": 100002,
+  "after_crash": 20000,
+  "final_events": 100000,
+  "rejected": 1,
+  "reconciled": true,
+  "final_lag": 0,
+  "poll_samples": 4,
+  "poll_alert_transitions": [
+    "ALARM",
+    "OK"
+  ],
+  "replay_equal": true
+}
+2026-12-03T14:49:01.9617279Z [2026-12-03T14:49:01.961+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=synthetic_telecom_kafka_spark, task_id=stream_and_reconcile, run_id=manual__2026-12-03T14:48:32.414784+00:00, execution_date=20261203T144832, start_date=, end_date=20261203T144901
+2026-12-03T14:49:02.2735616Z PUBLISH_RESULT={"status": "PUBLISHED", "events": 100000, "mart_groups": 7, "scope": "local synthetic mart"}
+2026-12-03T14:49:02.2831418Z [2026-12-03T14:49:02.282+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=synthetic_telecom_kafka_spark, task_id=publish_after_quality_gate, run_id=manual__2026-12-03T14:48:32.414784+00:00, execution_date=20261203T144832, start_date=, end_date=20261203T144902
+2026-12-03T14:49:02.2962056Z AIRFLOW_DAG_RESULT=success

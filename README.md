@@ -766,3 +766,13 @@ Final repository validation covers:
 - Public GitHub repository using the `main` branch
 
 This repository is portfolio-ready.
+
+## Evidence audit — 4 December 2026
+
+The selected E2E run accepted 100,000 of 100,002 synthetic Kafka messages, recovered after a durable write of 20,000 events, reconciled the sink, reduced durable lag to zero, and published seven mart groups. Airflow dag.test passed; the separate Hive/HDFS job is visible in the run overview.
+
+[Evidence register, execution scope and remaining gaps](docs/evidence/audit-20261204/EVIDENCE.md) | [Original CI run](https://github.com/bodinkc30-Pete/databricks-lakehouse-medallion-pipeline/actions/runs/47130734068) | [Selected execution log](docs/evidence/audit-20261204/selected-execution-log.txt)
+
+![Actual GitHub Actions screenshot](docs/evidence/audit-20261204/ci-direct.png)
+
+The linked register distinguishes native UI screenshots, log-view captures, simulations and unverified production controls.
