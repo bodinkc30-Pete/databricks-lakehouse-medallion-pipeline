@@ -23,6 +23,10 @@
 
 > **GitHub Languages note:** PySpark source is counted as **Python** and Spark SQL source is counted as **SQL**. Databricks, Apache Spark, Delta Lake, and Unity Catalog are platform/framework technologies, so they are proven here through implementation, architecture, execution output, and screenshots rather than the Languages bar.
 
+## Telecom engineering practice extension - 3 Dec 2026
+
+Synthetic telecom event ingestion, atomic offsets, schema evolution, rejection, failure/recovery, SQL reconciliation and actual local PySpark 3.5.9 batch execution. 12/12 tests; 22 accepted events, 8 Spark aggregate groups. Windows file streaming blocked by Hadoop NativeIO; new Linux runtime CI covers Bash, Spark file streaming and embedded Hive catalog. Kafka/HDFS/Cloudera not yet deployed. [Lab and reproduction](labs/telecom/README.md) | [Actual evidence](labs/telecom/evidence/EXECUTION_20261203.md).
+
 ### Databricks / Spark Execution Evidence
 
 <p align="center">

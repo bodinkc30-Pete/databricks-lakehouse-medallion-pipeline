@@ -1,0 +1,2 @@
+Actual local Spark file-source attempt failed: java.lang.UnsatisfiedLinkError: org.apache.hadoop.io.nativeio.NativeIO$Windows.access0(Ljava/lang/String;I)Z
+HADOOP_HOME / winutils unavailable. Local batch succeeded; no streaming PASS.

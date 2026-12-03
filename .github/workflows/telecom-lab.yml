@@ -1,0 +1,53 @@
+name: Telecom synthetic lab
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'labs/telecom/**'
+      - '.github/workflows/telecom-lab.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'labs/telecom/**'
+      - '.github/workflows/telecom-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: labs/telecom
+    env:
+      SPARK_LOCAL_IP: '127.0.0.1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Linux Bash and Python regression
+        run: bash run_lab.sh run-ci
+      - name: Install local Spark runtime
+        run: |
+          java -version
+          python -m pip install pyspark==3.5.9
+      - name: Spark batch reconciliation
+        run: python spark_batch.py run-ci/telecom.sqlite run-ci/spark-result.json
+      - name: File streaming and checkpoint restart
+        run: python streaming_lab.py run-ci/telecom.sqlite run-ci-stream
+      - name: Embedded Hive catalog and Parquet pruning
+        run: python hive_lab.py run-ci/telecom.sqlite run-ci-hive
+      - name: Upload synthetic results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telecom-lab-results
+          path: |
+            labs/telecom/run-ci/result.json
+            labs/telecom/run-ci/spark-result.json
+            labs/telecom/run-ci-stream/result.json
+            labs/telecom/run-ci-hive/result.json
+          if-no-files-found: warn
