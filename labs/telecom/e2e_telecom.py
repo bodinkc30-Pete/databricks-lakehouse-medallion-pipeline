@@ -28,6 +28,8 @@ def prepare(root,n):
         producer.poll(0)
     duplicate=event(2,2)
     bad=event(n+1,2);bad["charge_satang"]=-1
+    # Drain the large producer queue before injecting the final two records.
+    if producer.flush(120)!=0 or errors:raise RuntimeError("PRODUCER_DELIVERY_FAILURE")
     for p,partition in [(duplicate,0),(bad,1)]:
         producer.produce(topic,partition=partition,key=p["event_id"],value=json.dumps(p),on_delivery=lambda err,msg:errors.append(str(err)) if err else None)
     if producer.flush(120)!=0 or errors:raise RuntimeError("PRODUCER_DELIVERY_FAILURE")
