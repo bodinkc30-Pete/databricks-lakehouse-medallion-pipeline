@@ -776,3 +776,9 @@ The selected E2E run accepted 100,000 of 100,002 synthetic Kafka messages, recov
 ![Actual GitHub Actions screenshot](docs/evidence/audit-20261204/ci-direct.png)
 
 The linked register distinguishes native UI screenshots, log-view captures, simulations and unverified production controls.
+
+## Fresh native Spark UI evidence — 4 December 2026
+
+Fresh local PySpark 3.5.9 local[2] batch run on the existing synthetic Telecom demo fixture. Spark SQL exactly matched SQLite: 22 accepted events, eight aggregate groups, 254000 usage bytes and 2540 satang. Native Spark Jobs UI displayed seven completed jobs; SQL/DataFrame UI displayed three completed queries. The UI may show skipped/reused stages, not failed jobs. The Windows runtime warned about missing winutils/native Hadoop library; the batch reconciliation passed using Java fallback. This is not the hosted 100k Kafka streaming run, a distributed-cluster performance benchmark, or a Cloudera deployment.
+
+[Native Spark UI and reproducibility](docs/evidence/native-spark-20261204/EVIDENCE.md).
