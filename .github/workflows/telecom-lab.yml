@@ -54,3 +54,59 @@ jobs:
             labs/telecom/run-ci-stream/result.json
             labs/telecom/run-ci-hive/result.json
           if-no-files-found: warn
+  kafka-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: labs/telecom
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Start disposable loopback Kafka broker
+        run: docker run -d --name telecom-kafka -p 127.0.0.1:9092:9092 apache/kafka:3.9.1
+      - name: Wait for broker
+        run: |
+          for i in $(seq 1 60); do
+            if docker exec telecom-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Producer consumer offset recovery
+        run: |
+          python -m pip install confluent-kafka==2.12.2
+          python kafka_lab.py run-ci-kafka
+      - name: Upload Kafka evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telecom-kafka-result
+          path: labs/telecom/run-ci-kafka/result.json
+          if-no-files-found: warn
+      - name: Remove disposable Kafka container
+        if: always()
+        run: docker rm -f telecom-kafka
+  hdfs-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: labs/telecom
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Generate synthetic source
+        run: python demo.py run-ci
+      - name: HDFS put cat and checksum
+        run: bash hdfs_lab.sh run-ci/batch1.jsonl run-ci/hdfs-result.json
+      - name: Upload HDFS evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telecom-hdfs-result
+          path: labs/telecom/run-ci/hdfs-result.json
+          if-no-files-found: warn
