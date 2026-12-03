@@ -1,0 +1,75 @@
+name: Telecom end to end
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'labs/telecom/e2e_telecom.py'
+      - 'labs/telecom/lag_monitor.py'
+      - 'labs/telecom/telecom_dag.py'
+      - 'labs/telecom/pipeline.py'
+      - 'labs/telecom/demo.py'
+      - 'labs/telecom/test*.py'
+      - 'labs/telecom/hive_hdfs*'
+      - '.github/workflows/telecom-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kafka-spark-airflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: labs/telecom
+    env:
+      SPARK_LOCAL_IP: '127.0.0.1'
+      TELECOM_ROWS: '100000'
+      PYSPARK_SUBMIT_ARGS: '--repositories https://repo.maven.apache.org/maven2 --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.9 pyspark-shell'
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Setup isolated Spark and Airflow
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          python -m unittest -v
+          python -m pip install pyspark==3.5.9 confluent-kafka==2.12.2
+          echo "TELECOM_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          python -m venv "$RUNNER_TEMP/airflow-telecom"
+          "$RUNNER_TEMP/airflow-telecom/bin/pip" install apache-airflow==2.10.5 --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt
+          echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow-home" >> "$GITHUB_ENV"
+          echo "TELECOM_OUTPUT=$RUNNER_TEMP/telecom-output" >> "$GITHUB_ENV"
+      - name: Start dedicated Kafka broker
+        run: docker run -d --name telecom-e2e-broker -p 127.0.0.1:9092:9092 apache/kafka:3.9.1
+      - name: Wait for broker
+        run: |
+          for i in $(seq 1 60); do
+            if docker exec telecom-e2e-broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Airflow DAG test with real Spark Kafka source
+        run: |
+          "$RUNNER_TEMP/airflow-telecom/bin/airflow" db migrate
+          "$RUNNER_TEMP/airflow-telecom/bin/python" telecom_dag.py
+          test -f "$TELECOM_OUTPUT/publication.json"
+      - name: Upload safe runtime evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telecom-e2e-results
+          path: |
+            ${{ runner.temp }}/telecom-output/stream-result.json
+            ${{ runner.temp }}/telecom-output/publication.json
+            ${{ runner.temp }}/telecom-output/lag.jsonl
+            ${{ runner.temp }}/telecom-output/alerts.jsonl
+            ${{ runner.temp }}/telecom-output/batches.jsonl
+            ${{ runner.temp }}/telecom-output/mart.json
+          if-no-files-found: warn
+      - name: Remove dedicated broker
+        if: always()
+        run: docker rm -f telecom-e2e-broker
