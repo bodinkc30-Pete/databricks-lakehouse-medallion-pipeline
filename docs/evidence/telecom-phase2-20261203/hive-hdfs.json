@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "scope": "HiveServer2 JDBC external partitioned TSV table on actual HDFS",
+  "rows": 22,
+  "usage_bytes": 254000,
+  "charge_satang": 2540,
+  "late_rows": 1,
+  "partition_dates": [
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02"
+  ]
+}

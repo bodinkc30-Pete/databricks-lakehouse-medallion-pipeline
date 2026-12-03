@@ -1,0 +1,44 @@
+{
+  "poll_samples": 4,
+  "poll_alert_transitions": [
+    "ALARM",
+    "OK"
+  ],
+  "status": "PASS",
+  "source": "real Kafka broker",
+  "spark_version": "3.5.9",
+  "input_messages": 100002,
+  "after_crash": {
+    "events": 20000,
+    "usage_bytes": 200010000000,
+    "duration_sec": 200010000,
+    "charge_satang": 2000100000,
+    "rejected": 0,
+    "checkpoints": {
+      "0": 10000,
+      "1": 10000
+    },
+    "reconciled": true
+  },
+  "final": {
+    "events": 100000,
+    "usage_bytes": 5000050000000,
+    "duration_sec": 5000050000,
+    "charge_satang": 50000500000,
+    "rejected": 1,
+    "checkpoints": {
+      "0": 50001,
+      "1": 50001
+    },
+    "reconciled": true
+  },
+  "replay_equal": true,
+  "lag_samples": 8,
+  "alert_transitions": [
+    "ALARM",
+    "OK"
+  ],
+  "final_lag": 0,
+  "stream_seconds_including_recovery": 14.655,
+  "batch_attempts": 7
+}

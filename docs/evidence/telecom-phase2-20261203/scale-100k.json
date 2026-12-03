@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "engine": "SQLite batch local",
+  "rows": 100000,
+  "source_bytes": 30134467,
+  "generate_seconds": 0.671,
+  "ingest_seconds": 3.797,
+  "rows_per_second": 26336.58,
+  "result": {
+    "events": 100000,
+    "usage_bytes": 5000050000000,
+    "duration_sec": 5000050000,
+    "charge_satang": 50000500000,
+    "rejected": 0,
+    "checkpoints": {
+      "0": 50000,
+      "1": 50000
+    },
+    "reconciled": true
+  }
+}
