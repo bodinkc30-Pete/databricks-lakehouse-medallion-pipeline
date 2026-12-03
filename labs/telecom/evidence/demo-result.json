@@ -1,0 +1,87 @@
+{
+  "synthetic": true,
+  "first": {
+    "run_id": "3c8f8d06-3d9e-4317-b6f8-1df3fbccb13b",
+    "status": "PASS",
+    "read_count": 20,
+    "inserted": 20,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "replay": {
+    "run_id": "66801c2f-2248-4812-9d50-2cf246872622",
+    "status": "PASS",
+    "read_count": 20,
+    "inserted": 0,
+    "duplicates": 20,
+    "rejected": 0
+  },
+  "before": {
+    "events": 20,
+    "usage_bytes": 210000,
+    "duration_sec": 210,
+    "charge_satang": 2100,
+    "rejected": 0,
+    "checkpoints": {
+      "0": 10,
+      "1": 10
+    },
+    "reconciled": true
+  },
+  "crash": {
+    "run_id": "909a9d18-2136-4f7f-9417-45dbdaa669dd",
+    "status": "FAIL",
+    "error": "INJECTED_CRASH",
+    "read_count": 2,
+    "inserted": 0,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "recovery": {
+    "run_id": "2fbd0d10-8eda-4faa-a388-2c036f80454e",
+    "status": "PASS",
+    "read_count": 4,
+    "inserted": 2,
+    "duplicates": 1,
+    "rejected": 1
+  },
+  "missing_source": {
+    "run_id": "70bc5e20-2b86-41be-97ee-7406f95f1966",
+    "status": "FAIL",
+    "error": "FileNotFoundError",
+    "read_count": 0,
+    "inserted": 0,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "gap": {
+    "run_id": "339040b6-1fb3-472c-a5bd-2a8d8b30f7c0",
+    "status": "FAIL",
+    "error": "OFFSET_GAP",
+    "read_count": 1,
+    "inserted": 0,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "conflict": {
+    "run_id": "97a3f60d-b58a-4a08-aebd-797e0bf0af77",
+    "status": "FAIL",
+    "error": "CONFLICTING_EVENT_ID",
+    "read_count": 1,
+    "inserted": 0,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "after": {
+    "events": 22,
+    "usage_bytes": 254000,
+    "duration_sec": 254,
+    "charge_satang": 2540,
+    "rejected": 1,
+    "checkpoints": {
+      "0": 12,
+      "1": 12
+    },
+    "reconciled": true
+  }
+}

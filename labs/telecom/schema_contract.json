@@ -1,0 +1,50 @@
+{
+  "purpose": "Synthetic telecom CDR-like usage records; not AIS data",
+  "grain": "one event per event_id",
+  "currency": "THB, integer satang",
+  "sourceEnvelope": {
+    "partition": "nonnegative integer",
+    "offset": "nonnegative integer contiguous from 0 per partition",
+    "payload": "object"
+  },
+  "versions": {
+    "1": {
+      "required": [
+        "schema_version",
+        "event_id",
+        "subscriber_id",
+        "cell_id",
+        "event_ts",
+        "event_type",
+        "usage_bytes",
+        "duration_sec",
+        "charge_satang"
+      ],
+      "network_type": "normalized UNKNOWN"
+    },
+    "2": {
+      "extends": 1,
+      "required_additional": [
+        "network_type"
+      ],
+      "network_type": [
+        "4G",
+        "5G",
+        "UNKNOWN"
+      ]
+    }
+  },
+  "quality": {
+    "event_ts": "timezone required, normalize UTC",
+    "event_type": [
+      "DATA",
+      "VOICE",
+      "SMS"
+    ],
+    "numeric": "integer 0 to 10^12",
+    "unknown_fields": "reject and record offset",
+    "conflicting_event_id": "block transaction",
+    "offset_gap": "block transaction"
+  },
+  "publication": "atomic events, rejected and checkpoint; failure audit separate"
+}
