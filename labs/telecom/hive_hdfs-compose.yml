@@ -1,0 +1,11 @@
+# Additional service for disposable integration lab. No public ports.
+services:
+  hive:
+    image: apache/hive:4.0.1
+    hostname: hive
+    environment:
+      SERVICE_NAME: hiveserver2
+      SERVICE_OPTS: "-Dhive.server2.enable.doAs=false"
+    depends_on:
+      - namenode
+      - datanode

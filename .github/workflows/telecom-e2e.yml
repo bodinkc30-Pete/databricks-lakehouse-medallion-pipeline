@@ -73,3 +73,26 @@ jobs:
       - name: Remove dedicated broker
         if: always()
         run: docker rm -f telecom-e2e-broker
+  hive-hdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: labs/telecom
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Real HiveServer2 external table on HDFS
+        run: bash hive_hdfs_lab.sh "$RUNNER_TEMP/hive-hdfs"
+      - name: Upload Hive HDFS evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: telecom-hive-hdfs
+          path: |
+            ${{ runner.temp }}/hive-hdfs/result.json
+            ${{ runner.temp }}/hive-hdfs/query.tsv
+            ${{ runner.temp }}/hive-hdfs/late.tsv
+          if-no-files-found: warn
