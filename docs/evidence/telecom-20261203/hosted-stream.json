@@ -1,0 +1,22 @@
+{
+  "mode": "Spark Structured Streaming local file source",
+  "spark_version": "3.5.9",
+  "first": [
+    10,
+    55000,
+    550
+  ],
+  "second": [
+    22,
+    254000,
+    2540
+  ],
+  "no_new_file_replay": [
+    22,
+    254000,
+    2540
+  ],
+  "checkpoint_restart": "PASS",
+  "duplicate_event": "PASS",
+  "reconciliation": "PASS"
+}

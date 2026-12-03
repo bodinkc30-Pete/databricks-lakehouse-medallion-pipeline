@@ -1,0 +1,39 @@
+{
+  "scope": "single disposable real Kafka broker",
+  "produced": 24,
+  "partitions": 2,
+  "first_sink_commit_before_broker_commit": {
+    "run_id": "5e60b134-fa6a-4f03-900b-fd7f12f80e47",
+    "status": "PASS",
+    "read_count": 1,
+    "inserted": 1,
+    "duplicates": 0,
+    "rejected": 0
+  },
+  "replay_seen": true,
+  "committed_offsets": {
+    "0": 12,
+    "1": 12
+  },
+  "high_watermarks": {
+    "0": 12,
+    "1": 12
+  },
+  "consumer_lag": {
+    "0": 0,
+    "1": 0
+  },
+  "sink": {
+    "events": 22,
+    "usage_bytes": 254000,
+    "duration_sec": 254,
+    "charge_satang": 2540,
+    "rejected": 1,
+    "checkpoints": {
+      "0": 12,
+      "1": 12
+    },
+    "reconciled": true
+  },
+  "status": "PASS"
+}

@@ -25,7 +25,7 @@
 
 ## Telecom engineering practice extension - 3 Dec 2026
 
-Synthetic telecom event ingestion, atomic offsets, schema evolution, rejection, failure/recovery, SQL reconciliation and actual local PySpark 3.5.9 batch execution. 12/12 tests; 22 accepted events, 8 Spark aggregate groups. Windows file streaming blocked by Hadoop NativeIO; new Linux runtime CI covers Bash, Spark file streaming and embedded Hive catalog. Kafka/HDFS/Cloudera not yet deployed. [Lab and reproduction](labs/telecom/README.md) | [Actual evidence](labs/telecom/evidence/EXECUTION_20261203.md).
+Synthetic telecom event ingestion, atomic offsets, schema evolution, rejection, failure/recovery, SQL reconciliation and actual local PySpark 3.5.9 batch execution. 12/12 tests; 22 accepted events, 8 Spark aggregate groups. Windows file streaming blocked by Hadoop NativeIO; Linux CI passed Bash, Spark file streaming, embedded Hive catalog and real single-broker Kafka recovery. HDFS initial readiness failed; diagnostic retry pending. Cloudera not deployed. [Hosted runtime acceptance](docs/evidence/telecom-20261203/HOSTED_ACCEPTANCE.md). [Lab and reproduction](labs/telecom/README.md) | [Actual evidence](labs/telecom/evidence/EXECUTION_20261203.md).
 
 ### Databricks / Spark Execution Evidence
 
