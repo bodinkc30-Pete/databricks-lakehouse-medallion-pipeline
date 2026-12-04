@@ -1,0 +1,83 @@
+{
+  "lab": {
+    "scope": "single disposable real Kafka broker",
+    "produced": 24,
+    "partitions": 2,
+    "first_sink_commit_before_broker_commit": {
+      "run_id": "aba7da36-9b10-49fd-b151-86b21117924b",
+      "status": "PASS",
+      "read_count": 1,
+      "inserted": 1,
+      "duplicates": 0,
+      "rejected": 0
+    },
+    "replay_seen": true,
+    "committed_offsets": {
+      "0": 12,
+      "1": 12
+    },
+    "high_watermarks": {
+      "0": 12,
+      "1": 12
+    },
+    "consumer_lag": {
+      "0": 0,
+      "1": 0
+    },
+    "sink": {
+      "events": 22,
+      "usage_bytes": 254000,
+      "duration_sec": 254,
+      "charge_satang": 2540,
+      "rejected": 1,
+      "checkpoints": {
+        "0": 12,
+        "1": 12
+      },
+      "reconciled": true
+    },
+    "status": "PASS"
+  },
+  "ui_group": {
+    "inherit": "details",
+    "groupId": "telecom-a4106686132947af8d30a4ec7a52edda-group",
+    "members": 0,
+    "topics": 1,
+    "simple": false,
+    "partitionAssignor": "",
+    "state": "EMPTY",
+    "coordinator": {
+      "id": 1,
+      "host": "de-evidence-kafka-20261204",
+      "port": 29092,
+      "bytesInPerSec": null,
+      "bytesOutPerSec": null,
+      "partitionsLeader": null,
+      "partitions": null,
+      "inSyncPartitions": null,
+      "partitionsSkew": null,
+      "leadersSkew": null
+    },
+    "consumerLag": 0,
+    "partitions": [
+      {
+        "topic": "telecom-a4106686132947af8d30a4ec7a52edda",
+        "partition": 0,
+        "currentOffset": 12,
+        "endOffset": 12,
+        "consumerLag": 0,
+        "consumerId": null,
+        "host": null
+      },
+      {
+        "topic": "telecom-a4106686132947af8d30a4ec7a52edda",
+        "partition": 1,
+        "currentOffset": 12,
+        "endOffset": 12,
+        "consumerLag": 0,
+        "consumerId": null,
+        "host": null
+      }
+    ]
+  }
+}
