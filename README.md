@@ -794,4 +794,4 @@ Existing synthetic single-broker Kafka 3.9.1 lab was executed on 4 Dec: 24 messa
 [Local before/after and regression evidence](docs/evidence/engineering-upgrade-20261205/EVIDENCE.md).
 114 local tests passed, including eight new Telecom contracts; invalid lag thresholds rejected.
 Two Python 3.12 dependency locks; Databricks notebooks unchanged.
-Fresh hosted runtime acceptance must be verified separately; no new cloud Databricks execution.
+Hosted runtime: six jobs passed on tested commit eadb5e1; 100,000 synthetic events published from 100,002 Kafka messages, replay equal, final durable sink lag zero. No new cloud Databricks execution. See evidence for actual CI screenshots and artifact hashes.
