@@ -1,0 +1,7 @@
+84	E702	[ ] multiple-statements-on-one-line-semicolon
+47	E701	[ ] multiple-statements-on-one-line-colon
+ 4	F401	[*] unused-import
+ 3	E741	[ ] ambiguous-variable-name
+ 1	E731	[ ] lambda-assignment
+Found 139 errors.
+[*] 4 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

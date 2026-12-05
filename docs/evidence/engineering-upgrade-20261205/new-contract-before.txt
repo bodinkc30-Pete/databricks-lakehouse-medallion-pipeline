@@ -1,0 +1,53 @@
+test_conflicting_event_rolls_back_prior_valid_event (test_engineering_contracts.EngineeringContracts.test_conflicting_event_rolls_back_prior_valid_event) ... ok
+test_crash_rolls_back_rejected_record_and_offsets (test_engineering_contracts.EngineeringContracts.test_crash_rolls_back_rejected_record_and_offsets) ... ok
+test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) ...
+  test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=0) ... FAIL
+  test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=-1) ... FAIL
+  test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=True) ... FAIL
+  test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=1.5) ... FAIL
+test_lag_threshold_boundary (test_engineering_contracts.EngineeringContracts.test_lag_threshold_boundary) ... ok
+test_malformed_json_rolls_back_valid_prefix (test_engineering_contracts.EngineeringContracts.test_malformed_json_rolls_back_valid_prefix) ... ok
+test_negative_high_watermark_rejected (test_engineering_contracts.EngineeringContracts.test_negative_high_watermark_rejected) ... ok
+test_schema_version_boolean_rejected (test_engineering_contracts.EngineeringContracts.test_schema_version_boolean_rejected) ... ok
+test_unknown_partition_checkpoint_rejected (test_engineering_contracts.EngineeringContracts.test_unknown_partition_checkpoint_rejected) ... ok
+
+======================================================================
+FAIL: test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/labs\telecom\test_engineering_contracts.py", line 69, in test_invalid_threshold_rejected
+    with self.assertRaisesRegex(ValueError, "INVALID_THRESHOLD"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/labs\telecom\test_engineering_contracts.py", line 69, in test_invalid_threshold_rejected
+    with self.assertRaisesRegex(ValueError, "INVALID_THRESHOLD"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/labs\telecom\test_engineering_contracts.py", line 69, in test_invalid_threshold_rejected
+    with self.assertRaisesRegex(ValueError, "INVALID_THRESHOLD"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) (threshold=1.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<worktree>/labs\telecom\test_engineering_contracts.py", line 69, in test_invalid_threshold_rejected
+    with self.assertRaisesRegex(ValueError, "INVALID_THRESHOLD"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.586s
+
+FAILED (failures=4)

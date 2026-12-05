@@ -788,3 +788,10 @@ Fresh local PySpark 3.5.9 local[2] batch run on the existing synthetic Telecom d
 Existing synthetic single-broker Kafka 3.9.1 lab was executed on 4 Dec: 24 messages, 22 accepted events, one rejected event and replay observed after durable SQLite write before offset commit. Sink reconciled. After workstation restart, the same broker was reopened and queried using Kafka CLI and read-only Kafka UI v0.7.2. Both partitions show committed/current offset 12, end offset 12 and lag 0. Group state EMPTY, zero active members: completed consumer, not evidence of a continuously active stream. Screenshot is direct live UI, not the hosted 100k Spark streaming run or multi-broker HA.
 
 [Actual Kafka UI and offsets](docs/evidence/native-kafka-20261204/EVIDENCE.md).
+
+## Engineering upgrade (2026-12-05)
+
+[Local before/after and regression evidence](docs/evidence/engineering-upgrade-20261205/EVIDENCE.md).
+114 local tests passed, including eight new Telecom contracts; invalid lag thresholds rejected.
+Two Python 3.12 dependency locks; Databricks notebooks unchanged.
+Fresh hosted runtime acceptance must be verified separately; no new cloud Databricks execution.

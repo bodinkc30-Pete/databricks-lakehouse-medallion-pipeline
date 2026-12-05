@@ -1,0 +1,29 @@
+test_conflicting_event_rolls_back_prior_valid_event (test_engineering_contracts.EngineeringContracts.test_conflicting_event_rolls_back_prior_valid_event) ... ok
+test_crash_rolls_back_rejected_record_and_offsets (test_engineering_contracts.EngineeringContracts.test_crash_rolls_back_rejected_record_and_offsets) ... ok
+test_invalid_threshold_rejected (test_engineering_contracts.EngineeringContracts.test_invalid_threshold_rejected) ... ok
+test_lag_threshold_boundary (test_engineering_contracts.EngineeringContracts.test_lag_threshold_boundary) ... ok
+test_malformed_json_rolls_back_valid_prefix (test_engineering_contracts.EngineeringContracts.test_malformed_json_rolls_back_valid_prefix) ... ok
+test_negative_high_watermark_rejected (test_engineering_contracts.EngineeringContracts.test_negative_high_watermark_rejected) ... ok
+test_schema_version_boolean_rejected (test_engineering_contracts.EngineeringContracts.test_schema_version_boolean_rejected) ... ok
+test_unknown_partition_checkpoint_rejected (test_engineering_contracts.EngineeringContracts.test_unknown_partition_checkpoint_rejected) ... ok
+test_alarm (test_lag_monitor.TestLag.test_alarm) ... ok
+test_negative (test_lag_monitor.TestLag.test_negative) ... ok
+test_ok (test_lag_monitor.TestLag.test_ok) ... ok
+test_transition (test_lag_monitor.TestLag.test_transition) ... ok
+test_bad_version (test_telecom.TelecomTests.test_bad_version) ... ok
+test_bool_not_integer (test_telecom.TelecomTests.test_bool_not_integer) ... ok
+test_end_to_end_and_atomic_recovery (test_telecom.TelecomTests.test_end_to_end_and_atomic_recovery) ... ok
+test_extra_field (test_telecom.TelecomTests.test_extra_field) ... ok
+test_gap_after_valid_rolls_back (test_telecom.TelecomTests.test_gap_after_valid_rolls_back) ... ok
+test_missing_field (test_telecom.TelecomTests.test_missing_field) ... ok
+test_naive_timestamp (test_telecom.TelecomTests.test_naive_timestamp) ... ok
+test_negative (test_telecom.TelecomTests.test_negative) ... ok
+test_offset_partitions_independent (test_telecom.TelecomTests.test_offset_partitions_independent) ... ok
+test_v1_default (test_telecom.TelecomTests.test_v1_default) ... ok
+test_v2 (test_telecom.TelecomTests.test_v2) ... ok
+test_wrong_network (test_telecom.TelecomTests.test_wrong_network) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.887s
+
+OK

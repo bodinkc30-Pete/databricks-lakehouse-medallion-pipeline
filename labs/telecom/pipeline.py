@@ -1,4 +1,5 @@
 """Synthetic telecom batch ingestion with atomic offsets and audit. Standard library only."""
+
 import argparse
 import json
 import sqlite3
@@ -32,8 +33,11 @@ CREATE VIEW IF NOT EXISTS daily_usage AS
  sum(duration_sec) AS duration_sec, sum(charge_satang) AS charge_satang
  FROM events GROUP BY 1,2,3;
 """
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
+
 
 def normalize(payload):
     if not isinstance(payload, dict):
@@ -41,105 +45,169 @@ def normalize(payload):
     version = payload.get("schema_version")
     if type(version) is not int or version not in (1, 2):
         raise ValueError("UNSUPPORTED_SCHEMA")
-    allowed = {"schema_version","event_id","subscriber_id","cell_id","event_ts",
-               "event_type","usage_bytes","duration_sec","charge_satang"}
+    allowed = {
+        "schema_version",
+        "event_id",
+        "subscriber_id",
+        "cell_id",
+        "event_ts",
+        "event_type",
+        "usage_bytes",
+        "duration_sec",
+        "charge_satang",
+    }
     if version == 2:
         allowed.add("network_type")
     if set(payload) != allowed:
         raise ValueError("SCHEMA_FIELDS")
-    for key in ("event_id","subscriber_id","cell_id"):
+    for key in ("event_id", "subscriber_id", "cell_id"):
         if not isinstance(payload[key], str) or not payload[key].strip():
-            raise ValueError("INVALID_"+key.upper())
-    if payload["event_type"] not in ("DATA","VOICE","SMS"):
+            raise ValueError("INVALID_" + key.upper())
+    if payload["event_type"] not in ("DATA", "VOICE", "SMS"):
         raise ValueError("INVALID_EVENT_TYPE")
-    for key in ("usage_bytes","duration_sec","charge_satang"):
+    for key in ("usage_bytes", "duration_sec", "charge_satang"):
         if type(payload[key]) is not int or not 0 <= payload[key] <= 10**12:
-            raise ValueError("INVALID_"+key.upper())
+            raise ValueError("INVALID_" + key.upper())
     try:
-        t = datetime.fromisoformat(payload["event_ts"].replace("Z","+00:00"))
+        t = datetime.fromisoformat(payload["event_ts"].replace("Z", "+00:00"))
         if t.tzinfo is None:
             raise ValueError()
-    except (ValueError,TypeError,AttributeError):
+    except (ValueError, TypeError, AttributeError):
         raise ValueError("INVALID_EVENT_TS") from None
-    network = payload.get("network_type","UNKNOWN")
-    if network not in ("4G","5G","UNKNOWN"):
+    network = payload.get("network_type", "UNKNOWN")
+    if network not in ("4G", "5G", "UNKNOWN"):
         raise ValueError("INVALID_NETWORK")
-    return {**{k:payload[k] for k in allowed if k not in ("schema_version","network_type","event_ts")},
-            "event_ts":t.astimezone(timezone.utc).isoformat(), "network_type":network}
+    return {
+        **{
+            k: payload[k]
+            for k in allowed
+            if k not in ("schema_version", "network_type", "event_ts")
+        },
+        "event_ts": t.astimezone(timezone.utc).isoformat(),
+        "network_type": network,
+    }
+
 
 def ingest(db, source, fail_after=None):
-    conn=sqlite3.connect(db, timeout=10)
+    conn = sqlite3.connect(db, timeout=10)
     conn.executescript(SCHEMA)
-    run_id=str(uuid.uuid4())
-    conn.execute("INSERT INTO runs(run_id,started_at,status) VALUES(?,?,?)",(run_id,now(),"RUNNING"))
+    run_id = str(uuid.uuid4())
+    conn.execute(
+        "INSERT INTO runs(run_id,started_at,status) VALUES(?,?,?)", (run_id, now(), "RUNNING")
+    )
     conn.commit()
-    counts=dict(read_count=0,inserted=0,duplicates=0,rejected=0)
+    counts = dict(read_count=0, inserted=0, duplicates=0, rejected=0)
     try:
         with conn:
             conn.execute("BEGIN IMMEDIATE")
             with Path(source).open(encoding="utf-8") as f:
                 for line in f:
-                    envelope=json.loads(line)
-                    p,o=envelope["partition"],envelope["offset"]
-                    if type(p) is not int or type(o) is not int or min(p,o)<0:
+                    envelope = json.loads(line)
+                    p, o = envelope["partition"], envelope["offset"]
+                    if type(p) is not int or type(o) is not int or min(p, o) < 0:
                         raise ValueError("INVALID_OFFSET")
-                    current=conn.execute("SELECT next_offset FROM checkpoints WHERE partition_id=?",(p,)).fetchone()
-                    expected=current[0] if current else 0
-                    counts["read_count"]+=1
+                    current = conn.execute(
+                        "SELECT next_offset FROM checkpoints WHERE partition_id=?", (p,)
+                    ).fetchone()
+                    expected = current[0] if current else 0
+                    counts["read_count"] += 1
                     if o < expected:
-                        counts["duplicates"]+=1
+                        counts["duplicates"] += 1
                         continue
                     if o != expected:
                         raise ValueError("OFFSET_GAP")
                     try:
-                        event=normalize(envelope["payload"])
+                        event = normalize(envelope["payload"])
                     except ValueError as e:
-                        conn.execute("INSERT INTO rejected VALUES(?,?,?)",(p,o,str(e)))
-                        counts["rejected"]+=1
+                        conn.execute("INSERT INTO rejected VALUES(?,?,?)", (p, o, str(e)))
+                        counts["rejected"] += 1
                     else:
-                        canonical=json.dumps(event,sort_keys=True,separators=(",",":"))
-                        old=conn.execute("SELECT canonical FROM events WHERE event_id=?",(event["event_id"],)).fetchone()
+                        canonical = json.dumps(event, sort_keys=True, separators=(",", ":"))
+                        old = conn.execute(
+                            "SELECT canonical FROM events WHERE event_id=?", (event["event_id"],)
+                        ).fetchone()
                         if old:
                             if old[0] != canonical:
                                 raise ValueError("CONFLICTING_EVENT_ID")
-                            counts["duplicates"]+=1
+                            counts["duplicates"] += 1
                         else:
-                            cols=("event_id","subscriber_id","cell_id","event_ts","event_type","usage_bytes","duration_sec","charge_satang","network_type")
-                            conn.execute("INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?,?)",tuple(event[k] for k in cols)+(canonical,))
-                            counts["inserted"]+=1
-                    conn.execute("INSERT INTO checkpoints VALUES(?,?) ON CONFLICT(partition_id) DO UPDATE SET next_offset=excluded.next_offset",(p,o+1))
+                            cols = (
+                                "event_id",
+                                "subscriber_id",
+                                "cell_id",
+                                "event_ts",
+                                "event_type",
+                                "usage_bytes",
+                                "duration_sec",
+                                "charge_satang",
+                                "network_type",
+                            )
+                            conn.execute(
+                                "INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?,?)",
+                                tuple(event[k] for k in cols) + (canonical,),
+                            )
+                            counts["inserted"] += 1
+                    conn.execute(
+                        "INSERT INTO checkpoints VALUES(?,?) ON CONFLICT(partition_id) DO UPDATE SET next_offset=excluded.next_offset",
+                        (p, o + 1),
+                    )
                     if fail_after is not None and counts["read_count"] == fail_after:
                         raise RuntimeError("INJECTED_CRASH")
-            conn.execute("UPDATE runs SET finished_at=?,status='PASS',read_count=?,inserted=?,duplicates=?,rejected=? WHERE run_id=?",
-                         (now(),*counts.values(),run_id))
-        return {"run_id":run_id,"status":"PASS",**counts}
+            conn.execute(
+                "UPDATE runs SET finished_at=?,status='PASS',read_count=?,inserted=?,duplicates=?,rejected=? WHERE run_id=?",
+                (now(), *counts.values(), run_id),
+            )
+        return {"run_id": run_id, "status": "PASS", **counts}
     except Exception as e:
         # The transaction rolls back events, rejected records and offsets together.
         # Failure audit is committed separately; counts are attempted, not published.
-        reason=str(e) if isinstance(e,(ValueError,RuntimeError)) else type(e).__name__
-        if reason not in {"OFFSET_GAP","CONFLICTING_EVENT_ID","INJECTED_CRASH","INVALID_OFFSET"}:
-            reason=type(e).__name__
+        reason = str(e) if isinstance(e, (ValueError, RuntimeError)) else type(e).__name__
+        if reason not in {"OFFSET_GAP", "CONFLICTING_EVENT_ID", "INJECTED_CRASH", "INVALID_OFFSET"}:
+            reason = type(e).__name__
         with conn:
-            conn.execute("UPDATE runs SET finished_at=?,status='FAIL',read_count=?,error=? WHERE run_id=?",
-                         (now(),counts["read_count"],reason,run_id))
-        return {"run_id":run_id,"status":"FAIL","error":reason,"read_count":counts["read_count"],
-                "inserted":0,"duplicates":0,"rejected":0}
+            conn.execute(
+                "UPDATE runs SET finished_at=?,status='FAIL',read_count=?,error=? WHERE run_id=?",
+                (now(), counts["read_count"], reason, run_id),
+            )
+        return {
+            "run_id": run_id,
+            "status": "FAIL",
+            "error": reason,
+            "read_count": counts["read_count"],
+            "inserted": 0,
+            "duplicates": 0,
+            "rejected": 0,
+        }
     finally:
         conn.close()
 
+
 def snapshot(db):
     with closing(sqlite3.connect(db)) as c:
-        n,usage,seconds,charge=c.execute("SELECT count(*),coalesce(sum(usage_bytes),0),coalesce(sum(duration_sec),0),coalesce(sum(charge_satang),0) FROM events").fetchone()
-        mart=c.execute("SELECT coalesce(sum(event_count),0),coalesce(sum(usage_bytes),0),coalesce(sum(duration_sec),0),coalesce(sum(charge_satang),0) FROM daily_usage").fetchone()
-        return {"events":n,"usage_bytes":usage,"duration_sec":seconds,"charge_satang":charge,
-                "rejected":c.execute("SELECT count(*) FROM rejected").fetchone()[0],
-                "checkpoints":dict(c.execute("SELECT partition_id,next_offset FROM checkpoints ORDER BY partition_id")),
-                "reconciled":tuple(mart)==(n,usage,seconds,charge)}
+        n, usage, seconds, charge = c.execute(
+            "SELECT count(*),coalesce(sum(usage_bytes),0),coalesce(sum(duration_sec),0),coalesce(sum(charge_satang),0) FROM events"
+        ).fetchone()
+        mart = c.execute(
+            "SELECT coalesce(sum(event_count),0),coalesce(sum(usage_bytes),0),coalesce(sum(duration_sec),0),coalesce(sum(charge_satang),0) FROM daily_usage"
+        ).fetchone()
+        return {
+            "events": n,
+            "usage_bytes": usage,
+            "duration_sec": seconds,
+            "charge_satang": charge,
+            "rejected": c.execute("SELECT count(*) FROM rejected").fetchone()[0],
+            "checkpoints": dict(
+                c.execute("SELECT partition_id,next_offset FROM checkpoints ORDER BY partition_id")
+            ),
+            "reconciled": tuple(mart) == (n, usage, seconds, charge),
+        }
 
-if __name__=="__main__":
-    a=argparse.ArgumentParser()
-    a.add_argument("db");a.add_argument("source")
-    args=a.parse_args()
-    result=ingest(args.db,args.source)
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("db")
+    a.add_argument("source")
+    args = a.parse_args()
+    result = ingest(args.db, args.source)
     print(json.dumps(result))
-    raise SystemExit(result["status"]!="PASS")
+    raise SystemExit(result["status"] != "PASS")

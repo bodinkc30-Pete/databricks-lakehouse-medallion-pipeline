@@ -1,7 +1,7 @@
 name: Telecom synthetic lab
 on:
   push:
-    branches: [main]
+    branches: [main, upgrade/p02-engineering-standard]
     paths:
       - 'labs/telecom/**'
       - '.github/workflows/telecom-lab.yml'
@@ -36,13 +36,14 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           "$JAVA_HOME_17_X64/bin/java" -version
-          python -m pip install pyspark==3.5.9
+          python -m pip install uv==0.12.10
+          uv sync --locked --python 3.12
       - name: Spark batch reconciliation
-        run: python spark_batch.py run-ci/telecom.sqlite run-ci/spark-result.json
+        run: uv run --locked python spark_batch.py run-ci/telecom.sqlite run-ci/spark-result.json
       - name: File streaming and checkpoint restart
-        run: python streaming_lab.py run-ci/telecom.sqlite run-ci-stream
+        run: uv run --locked python streaming_lab.py run-ci/telecom.sqlite run-ci-stream
       - name: Embedded Hive catalog and Parquet pruning
-        run: python hive_lab.py run-ci/telecom.sqlite run-ci-hive
+        run: uv run --locked python hive_lab.py run-ci/telecom.sqlite run-ci-hive
       - name: Upload synthetic results
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -76,8 +77,9 @@ jobs:
           exit 1
       - name: Producer consumer offset recovery
         run: |
-          python -m pip install confluent-kafka==2.12.2
-          python kafka_lab.py run-ci-kafka
+          python -m pip install uv==0.12.10
+          uv sync --locked --python 3.12
+          uv run --locked python kafka_lab.py run-ci-kafka
       - name: Upload Kafka evidence
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

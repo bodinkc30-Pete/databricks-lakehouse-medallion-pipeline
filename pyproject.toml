@@ -1,0 +1,26 @@
+[project]
+name = "lakehouse-engineering-checks"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff==0.16.3"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"labs/telecom/e2e_telecom.py" = ["F401", "E741"]
+"labs/telecom/hive_lab.py" = ["F401"]
+"labs/telecom/spark_batch.py" = ["F401"]
+"labs/telecom/test_lag_monitor.py" = ["F401"]
+"src/p4_collect_job_runs.py" = ["E731"]

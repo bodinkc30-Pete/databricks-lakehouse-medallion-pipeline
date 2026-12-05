@@ -6,6 +6,7 @@ Example:
   python src/p4_collect_job_runs.py --cli <databricks.exe> --profile <profile> \
       --output data/p4_job_events.jsonl
 """
+
 from __future__ import annotations
 
 import argparse
@@ -17,15 +18,13 @@ from typing import Any
 
 P3_JOB_ID = 824168112776513
 P3_RUN_IDS = (
-    856548117138939,   # baseline good
-    392396837723218,   # duplicate injection
+    856548117138939,  # baseline good
+    392396837723218,  # duplicate injection
     1116006042981211,  # null injection
-    889964702448996,   # recovered
+    889964702448996,  # recovered
 )
 SCENARIOS = ("baseline", "fail_duplicate", "fail_null", "recovery")
-ALLOWED_TASK_KEYS = frozenset(
-    ("p3_stage_snapshot", "p3_quality_gate", "p3_publish_gold")
-)
+ALLOWED_TASK_KEYS = frozenset(("p3_stage_snapshot", "p3_quality_gate", "p3_publish_gold"))
 
 
 def summarize_run(raw: dict[str, Any], scenario: str) -> dict[str, Any]:
@@ -41,18 +40,15 @@ def summarize_run(raw: dict[str, Any], scenario: str) -> dict[str, Any]:
         raise ValueError("Unknown task name in job")
     final_result = raw["state"]["result_state"]
     qa_failed = any(
-        t["task_key"] == "p3_quality_gate"
-        and t["state"].get("result_state") == "FAILED"
+        t["task_key"] == "p3_quality_gate" and t["state"].get("result_state") == "FAILED"
         for t in tasks
     )
     skipped = any(
-        t["task_key"] == "p3_publish_gold"
-        and t["state"].get("life_cycle_state") == "SKIPPED"
+        t["task_key"] == "p3_publish_gold" and t["state"].get("life_cycle_state") == "SKIPPED"
         for t in tasks
     )
     successful_publish = any(
-        t["task_key"] == "p3_publish_gold"
-        and t["state"].get("result_state") == "SUCCESS"
+        t["task_key"] == "p3_publish_gold" and t["state"].get("result_state") == "SUCCESS"
         for t in tasks
     )
     if final_result == "FAILED" and not (qa_failed and skipped):
@@ -60,8 +56,7 @@ def summarize_run(raw: dict[str, Any], scenario: str) -> dict[str, Any]:
     if final_result == "SUCCESS" and not successful_publish:
         raise ValueError("Successful run did not publish Gold")
     failed_attempts = sum(
-        t["task_key"] == "p3_quality_gate"
-        and t["state"].get("result_state") == "FAILED"
+        t["task_key"] == "p3_quality_gate" and t["state"].get("result_state") == "FAILED"
         for t in tasks
     )
     failed_task = "p3_quality_gate" if qa_failed else ""
@@ -91,16 +86,24 @@ def summarize_run(raw: dict[str, Any], scenario: str) -> dict[str, Any]:
 
 def load_run(cli: str, profile: str, run_id: int) -> dict[str, Any]:
     cmd = [
-        cli, "jobs", "get-run", str(run_id), "--profile", profile,
-        "--output", "json",
+        cli,
+        "jobs",
+        "get-run",
+        str(run_id),
+        "--profile",
+        profile,
+        "--output",
+        "json",
     ]
     res = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=35, check=False,
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=35,
+        check=False,
     )
     if res.returncode:
-        raise RuntimeError(
-            f"Databricks Jobs API failed for run {run_id}; credentials not logged"
-        )
+        raise RuntimeError(f"Databricks Jobs API failed for run {run_id}; credentials not logged")
     return json.loads(res.stdout)
 
 
@@ -113,9 +116,7 @@ def collect(cli: str, profile: str) -> list[dict[str, Any]]:
         rows.append(row)
     if len({row["run_id"] for row in rows}) != 4:
         raise ValueError("Duplicate run_id")
-    if [row["result_state"] for row in rows] != [
-        "SUCCESS", "FAILED", "FAILED", "SUCCESS"
-    ]:
+    if [row["result_state"] for row in rows] != ["SUCCESS", "FAILED", "FAILED", "SUCCESS"]:
         raise ValueError("Unexpected failure/recovery sequence")
     return rows
 
@@ -137,11 +138,16 @@ def main() -> None:
     print("P4_COLLECT_COUNT=" + str(len(rows)))
     for row in rows:
         print(
-            "P4_RUN=" + str(row["run_id"])
-            + " scenario=" + row["scenario"]
-            + " result=" + row["result_state"]
-            + " duration_ms=" + str(row["run_duration_ms"])
-            + " failed_task=" + row["failed_task"]
+            "P4_RUN="
+            + str(row["run_id"])
+            + " scenario="
+            + row["scenario"]
+            + " result="
+            + row["result_state"]
+            + " duration_ms="
+            + str(row["run_duration_ms"])
+            + " failed_task="
+            + row["failed_task"]
         )
     print("P4_EXPORT_PATH=" + str(destination))
 

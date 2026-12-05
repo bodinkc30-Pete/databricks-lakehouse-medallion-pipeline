@@ -2,7 +2,7 @@ name: Project 07 CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, upgrade/p02-engineering-standard]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,8 +25,16 @@ jobs:
       - name: Compile exported Databricks notebook
         run: python -m py_compile notebooks/01_spark_foundation.py
 
-      - name: Run repository contract tests
-        run: python -m unittest discover -s tests -v
+      - name: Locked engineering checks
+        run: |
+          python -m pip install uv==0.12.10
+          uv sync --locked --python 3.12
+          uv run --locked ruff check src tests labs/telecom
+          uv run --locked ruff format --check src labs/telecom
+          uv run --locked python src/generate_synthetic_orders.py --rows 5249 --output data/synthetic_orders.csv
+          uv run --locked python -m unittest discover -s tests -v
+          cd labs/telecom
+          ../../.venv/bin/python -m unittest -v
 
       - name: Show tracked Data Engineering source
         run: |

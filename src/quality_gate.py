@@ -2,6 +2,7 @@
 
 No original data is loaded here. Functions are suitable for fast unit/failure tests.
 """
+
 from __future__ import annotations
 
 from collections import Counter
@@ -47,7 +48,11 @@ def validate_orders(rows: Iterable[Mapping[str, str]]) -> QualityResult:
 
         try:
             quantity = Decimal(str(row.get("Quantity") or ""))
-            if not quantity.is_finite() or quantity != quantity.to_integral_value() or quantity <= 0:
+            if (
+                not quantity.is_finite()
+                or quantity != quantity.to_integral_value()
+                or quantity <= 0
+            ):
                 counts["invalid_quantity"] += 1
         except InvalidOperation:
             counts["invalid_quantity"] += 1
@@ -62,12 +67,26 @@ def validate_orders(rows: Iterable[Mapping[str, str]]) -> QualityResult:
         if any(str(row.get(name) or "").strip() for name in SENSITIVE_COLUMNS):
             counts["sensitive_field_populated"] += 1
 
-    for rule in ("missing_business_key", "duplicate_business_key", "invalid_quantity",
-                 "invalid_amount", "sensitive_field_populated"):
+    for rule in (
+        "missing_business_key",
+        "duplicate_business_key",
+        "invalid_quantity",
+        "invalid_amount",
+        "sensitive_field_populated",
+    ):
         if counts[rule]:
             failures.append(rule)
-    metrics = {"total_rows": len(records),
-               **{rule: counts[rule] for rule in
-                  ("missing_business_key", "duplicate_business_key", "invalid_quantity",
-                   "invalid_amount", "sensitive_field_populated")}}
+    metrics = {
+        "total_rows": len(records),
+        **{
+            rule: counts[rule]
+            for rule in (
+                "missing_business_key",
+                "duplicate_business_key",
+                "invalid_quantity",
+                "invalid_amount",
+                "sensitive_field_populated",
+            )
+        },
+    }
     return QualityResult(not failures, len(records), tuple(failures), metrics)

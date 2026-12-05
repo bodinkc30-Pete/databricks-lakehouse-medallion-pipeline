@@ -1,7 +1,7 @@
 name: Telecom end to end
 on:
   push:
-    branches: [main]
+    branches: [main, upgrade/p02-engineering-standard]
     paths:
       - 'labs/telecom/e2e_telecom.py'
       - 'labs/telecom/lag_monitor.py'
@@ -38,8 +38,9 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           python -m unittest -v
-          python -m pip install pyspark==3.5.9 confluent-kafka==2.12.2
-          echo "TELECOM_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+          python -m pip install uv==0.12.10
+          uv sync --locked --python 3.12
+          echo "TELECOM_PYTHON=$(pwd)/.venv/bin/python" >> "$GITHUB_ENV"
           python -m venv "$RUNNER_TEMP/airflow-telecom"
           "$RUNNER_TEMP/airflow-telecom/bin/pip" install apache-airflow==2.10.5 --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt
           echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow-home" >> "$GITHUB_ENV"
