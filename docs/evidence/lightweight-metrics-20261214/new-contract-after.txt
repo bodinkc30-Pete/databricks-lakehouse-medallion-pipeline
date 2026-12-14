@@ -1,0 +1,10 @@
+test_distinct_invalid_rows_reconcile (test_row_metrics.RowMetricsTests.test_distinct_invalid_rows_reconcile) ... ok
+test_duplicate_and_missing_column_overlap (test_row_metrics.RowMetricsTests.test_duplicate_and_missing_column_overlap) ... ok
+test_empty_batch_is_still_failure (test_row_metrics.RowMetricsTests.test_empty_batch_is_still_failure) ... ok
+test_generator_input_and_clean_rows (test_row_metrics.RowMetricsTests.test_generator_input_and_clean_rows) ... ok
+test_multiple_violations_count_one_row (test_row_metrics.RowMetricsTests.test_multiple_violations_count_one_row) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
