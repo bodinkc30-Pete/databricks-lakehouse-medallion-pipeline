@@ -1,0 +1,1 @@
+PARITY PASS 200 synthetic batches; original metrics and failure ordering preserved

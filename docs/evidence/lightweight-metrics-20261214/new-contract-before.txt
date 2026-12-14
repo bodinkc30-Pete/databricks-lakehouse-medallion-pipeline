@@ -1,0 +1,55 @@
+test_distinct_invalid_rows_reconcile (test_row_metrics.RowMetricsTests.test_distinct_invalid_rows_reconcile) ... ERROR
+test_duplicate_and_missing_column_overlap (test_row_metrics.RowMetricsTests.test_duplicate_and_missing_column_overlap) ... ERROR
+test_empty_batch_is_still_failure (test_row_metrics.RowMetricsTests.test_empty_batch_is_still_failure) ... ERROR
+test_generator_input_and_clean_rows (test_row_metrics.RowMetricsTests.test_generator_input_and_clean_rows) ... ERROR
+test_multiple_violations_count_one_row (test_row_metrics.RowMetricsTests.test_multiple_violations_count_one_row) ... ERROR
+
+======================================================================
+ERROR: test_distinct_invalid_rows_reconcile (test_row_metrics.RowMetricsTests.test_distinct_invalid_rows_reconcile)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[PILOT]/tests\test_row_metrics.py", line 52, in test_distinct_invalid_rows_reconcile
+    self.assertEqual(result.metrics["rows_with_violations"], 3)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'rows_with_violations'
+
+======================================================================
+ERROR: test_duplicate_and_missing_column_overlap (test_row_metrics.RowMetricsTests.test_duplicate_and_missing_column_overlap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[PILOT]/tests\test_row_metrics.py", line 29, in test_duplicate_and_missing_column_overlap
+    self.assertEqual(result.metrics["missing_columns_rows"], 1)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'missing_columns_rows'
+
+======================================================================
+ERROR: test_empty_batch_is_still_failure (test_row_metrics.RowMetricsTests.test_empty_batch_is_still_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[PILOT]/tests\test_row_metrics.py", line 37, in test_empty_batch_is_still_failure
+    self.assertEqual(result.metrics["rows_with_violations"], 0)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'rows_with_violations'
+
+======================================================================
+ERROR: test_generator_input_and_clean_rows (test_row_metrics.RowMetricsTests.test_generator_input_and_clean_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[PILOT]/tests\test_row_metrics.py", line 43, in test_generator_input_and_clean_rows
+    self.assertEqual(result.metrics["rows_with_violations"], 0)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'rows_with_violations'
+
+======================================================================
+ERROR: test_multiple_violations_count_one_row (test_row_metrics.RowMetricsTests.test_multiple_violations_count_one_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[PILOT]/tests\test_row_metrics.py", line 17, in test_multiple_violations_count_one_row
+    self.assertEqual(result.metrics["rows_with_violations"], 1)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'rows_with_violations'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+FAILED (errors=5)
