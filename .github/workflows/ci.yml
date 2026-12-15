@@ -2,7 +2,7 @@ name: Project 07 CI
 
 on:
   push:
-    branches: [main, upgrade/p02-engineering-standard, upgrade/p02-lightweight-metrics, upgrade/p02-lightweight-hosted]
+    branches: [main, upgrade/p02-engineering-standard, upgrade/p02-lightweight-metrics, upgrade/p02-lightweight-hosted, upgrade/neo-reusable-qa-integration]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -41,3 +41,12 @@ jobs:
       - name: Show tracked Data Engineering source
         run: |
           git ls-files '*.py' '*.sql' '.gitattributes'
+
+  neo-qa:
+    needs: ["repository-validation"]
+    if: always()
+    uses: bodinkc30-Pete/data-engineering-portfolio/.github/workflows/neo-qa-reusable.yml@b2e22066be52edfd3610a0cce9703a9dfca82e26
+    with:
+      gate_sha: b2e22066be52edfd3610a0cce9703a9dfca82e26
+      required_jobs: '["repository-validation"]'
+      observed_jobs: ${{ format('{{"repository-validation":"{0}"}}', needs['repository-validation'].result) }}

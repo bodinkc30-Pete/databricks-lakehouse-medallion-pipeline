@@ -1,0 +1,22 @@
+name: NEO QA negative control (expected failure)
+on:
+  push:
+    branches: [upgrade/neo-reusable-qa-integration]
+permissions:
+  contents: read
+jobs:
+  synthetic-failure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Deliberate synthetic failure - not a project regression
+        run: exit 1
+
+  neo-qa:
+    needs: ["synthetic-failure"]
+    if: always()
+    uses: bodinkc30-Pete/data-engineering-portfolio/.github/workflows/neo-qa-reusable.yml@b2e22066be52edfd3610a0cce9703a9dfca82e26
+    with:
+      gate_sha: b2e22066be52edfd3610a0cce9703a9dfca82e26
+      required_jobs: '["synthetic-failure"]'
+      observed_jobs: ${{ format('{{"synthetic-failure":"{0}"}}', needs['synthetic-failure'].result) }}
